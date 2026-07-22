@@ -30,7 +30,7 @@ function AuthPage() {
     if (res.success) {
       navigate({ to: "/dashboard" });
     } else {
-      setError(res.error || "Incorrect passkey, try again sweetheart ♡");
+      setError(res.error || "Incorrect passkey, try again Poojaa ♡");
     }
   }
 
@@ -66,17 +66,17 @@ function AuthPage() {
             </div>
           </div>
           <h1 className="font-display text-5xl leading-tight text-gradient text-center md:text-left">
-            Saksham's Security<br />Adventure ✦
+            Poojaa's Group D<br />Journey ✦
           </h1>
           <p className="max-w-xs text-center text-foreground/70 md:text-left">
-            A cozy roadmap to security engineering, cloud, SRE, and a brand new life.
+            60 days to your dream sarkari naukri — Haryana Group D 2023.
           </p>
           <motion.div
             animate={{ y: [0, -6, 0] }}
             transition={{ duration: 3, repeat: Infinity }}
             className="inline-flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs font-medium"
           >
-            <span className="animate-twinkle">✦</span> made with love · just for you
+            <span className="animate-twinkle">✦</span> Khushbu — mehnat ka rang alag hota hai
           </motion.div>
         </motion.div>
 

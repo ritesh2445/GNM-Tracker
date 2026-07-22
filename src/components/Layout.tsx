@@ -7,12 +7,11 @@ import { FloatingDoodles, Sparkles } from "./Sparkles";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: "✿" },
-  { to: "/planner", label: "Weekly Planner", icon: "✎" },
-  { to: "/roadmap", label: "Roadmap", icon: "✦" },
+  { to: "/planner", label: "Daily Planner", icon: "✎" },
+  { to: "/roadmap", label: "60-Day Roadmap", icon: "✦" },
   { to: "/habits", label: "Habits", icon: "♡" },
   { to: "/mood", label: "Mood Journal", icon: "☁" },
-  { to: "/projects", label: "Projects", icon: "✧" },
-  { to: "/countries", label: "Dream Countries", icon: "✈" },
+  { to: "/projects", label: "Mock Test Log", icon: "✓" },
   { to: "/milestones", label: "Milestones", icon: "★" },
   { to: "/letters", label: "Letters", icon: "✉" },
   { to: "/settings", label: "Settings", icon: "❀" },
@@ -52,8 +51,8 @@ export function Layout() {
         <aside className="md:sticky md:top-6 md:h-[calc(100vh-3rem)] md:w-64 md:shrink-0">
           <div className="glass-strong flex h-full flex-col gap-4 rounded-3xl p-5">
             <Link to="/" className="block">
-              <h1 className="font-display text-2xl leading-tight text-gradient">Saksham's Security Adventure ✦</h1>
-              <p className="text-xs text-muted-foreground mt-1">cozy roadmap to a brand new life</p>
+              <h1 className="font-display text-2xl leading-tight text-gradient">Poojaa's Group D Journey ✦</h1>
+              <p className="text-xs text-muted-foreground mt-1">60 days to your dream sarkari naukri</p>
             </Link>
 
             <div className="rounded-2xl bg-gradient-to-br from-pink-100/80 to-violet-100/80 p-3 text-sm">
@@ -102,7 +101,7 @@ export function Layout() {
             </nav>
 
             <p className="text-[11px] leading-snug text-muted-foreground">
-              you don't have to do it all today, baby. just one tiny thing ♡
+              ek ek din kaafi hai, Poojaa. bas aaj ka kaam karo ♡
             </p>
           </div>
         </aside>

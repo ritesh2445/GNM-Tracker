@@ -58,9 +58,9 @@ export const defaultProfile = (userId: string): AppProfile => ({
   projects: {},
   settings: { theme: "dream", mascot: "bunny", sparkles: true },
   contacts: {
-    github: "https://github.com/saksham",
-    linkedin: "https://linkedin.com/in/saksham",
-    email: "saksham@example.com",
+    github: "https://github.com/poojaa",
+    linkedin: "https://linkedin.com/in/poojaa",
+    email: "poojaa@example.com",
     resume: "#"
   }
 });

@@ -10,7 +10,7 @@ type Search = { week?: number };
 
 export const Route = createFileRoute("/_app/planner")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    week: s.week ? Math.max(1, Math.min(52, Number(s.week))) : undefined,
+    week: s.week ? Math.max(1, Math.min(60, Number(s.week))) : undefined,
   }),
   component: Planner,
 });
@@ -81,14 +81,14 @@ function Planner() {
 
   useEffect(() => { if (search.week) setSelected(search.week); }, [search.week]);
 
-  const week = ROADMAP[selected - 1];
+  const day = ROADMAP[selected - 1];
   const ws = s.weeks[selected] ?? { done: {}, reflection: "", mood: "", completed: false };
 
   const allTasks = useMemo(() => [
-    ...week.learn.map((t, i) => ({ id: `learn-${i}`, label: t, group: "learn" })),
-    ...week.practice.map((t, i) => ({ id: `practice-${i}`, label: t, group: "practice" })),
-    ...week.build.map((t, i) => ({ id: `build-${i}`, label: t, group: "build" })),
-  ], [week]);
+    ...day.learn.map((t, i) => ({ id: `learn-${i}`, label: t, group: "study" })),
+    ...day.practice.map((t, i) => ({ id: `practice-${i}`, label: t, group: "practise" })),
+    ...day.build.map((t, i) => ({ id: `build-${i}`, label: t, group: "revise" })),
+  ], [day]);
 
   const doneCount = allTasks.filter((t) => ws.done[t.id]).length;
   const pct = Math.round((doneCount / allTasks.length) * 100);
@@ -109,7 +109,7 @@ function Planner() {
     });
   }
 
-  function completeWeek() {
+  function completeDay() {
     update((st) => {
       const prev = st.weeks[selected] ?? { done: {}, reflection: "", mood: "", completed: false };
       const unlocked = st.unlocked_letters.includes(selected) ? st.unlocked_letters : [...st.unlocked_letters, selected];
@@ -123,27 +123,33 @@ function Planner() {
     celebrate();
   }
 
+  const columnLabels: Record<string, string> = {
+    study: "📖 Study",
+    practise: "📝 Practise",
+    revise: "🔁 Revise",
+  };
+
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3 no-print">
         <div>
-          <h1 className="font-display text-4xl">Weekly planner ✎</h1>
-          <p className="text-sm text-foreground/70 mt-1">printable. cosy. one week at a time.</p>
+          <h1 className="font-display text-4xl">Daily Planner ✎</h1>
+          <p className="text-sm text-foreground/70 mt-1">printable. cosy. one day at a time.</p>
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => { const w = Math.max(1, selected - 1); setSelected(w); nav({ search: { week: w } }); }}
+            onClick={() => { const d = Math.max(1, selected - 1); setSelected(d); nav({ search: { week: d } }); }}
             className="rounded-full glass px-3 py-2 text-sm hover:scale-105 transition"
           >← prev</button>
           <select
             value={selected}
-            onChange={(e) => { const w = Number(e.target.value); setSelected(w); nav({ search: { week: w } }); }}
+            onChange={(e) => { const d = Number(e.target.value); setSelected(d); nav({ search: { week: d } }); }}
             className="rounded-full glass px-4 py-2 text-sm font-semibold"
           >
-            {ROADMAP.map((w) => <option key={w.week} value={w.week}>Week {w.week} · {w.title}</option>)}
+            {ROADMAP.map((d) => <option key={d.week} value={d.week}>Day {d.week} · {d.title}</option>)}
           </select>
           <button
-            onClick={() => { const w = Math.min(52, selected + 1); setSelected(w); nav({ search: { week: w } }); }}
+            onClick={() => { const d = Math.min(60, selected + 1); setSelected(d); nav({ search: { week: d } }); }}
             className="rounded-full glass px-3 py-2 text-sm hover:scale-105 transition"
           >next →</button>
           <button onClick={() => window.print()} className="rounded-full glass px-3 py-2 text-sm hover:scale-105 transition">print A4</button>
@@ -153,17 +159,17 @@ function Planner() {
       <div className="liquid-glass rounded-3xl p-6 neon-glow-violet print:bg-white print:shadow-none">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="text-xs uppercase tracking-wider text-foreground/60">{week.phaseName} · week {week.week}</div>
-            <h2 className="font-display text-3xl mt-1">{week.title}</h2>
-            <p className="text-foreground/70 mt-1">topic: {week.topic}</p>
+            <div className="text-xs uppercase tracking-wider text-foreground/60">{day.phaseName} · day {day.week}</div>
+            <h2 className="font-display text-3xl mt-1">{day.title}</h2>
+            <p className="text-foreground/70 mt-1">subject: {day.topic}</p>
           </div>
           <ProgressRing pct={pct} />
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {(["learn", "practice", "build"] as const).map((g) => (
+          {(["study", "practise", "revise"] as const).map((g) => (
             <div key={g} className="rounded-2xl bg-white/70 p-4 shadow-soft border border-white/40">
-              <div className="text-xs font-semibold uppercase tracking-wider text-foreground/60">{g}</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-foreground/60">{columnLabels[g]}</div>
               <ul className="mt-2 space-y-2">
                 {allTasks.filter((t) => t.group === g).map((t) => (
                   <li key={t.id}>
@@ -212,13 +218,13 @@ function Planner() {
             <textarea
               value={ws.reflection}
               onChange={(e) => setField("reflection", e.target.value)}
-              placeholder="how did this week feel? what did you learn? what made you proud?"
+              placeholder="aaj kaisa raha? kya seekha? kya mushkil laga? kya proud feel hua?"
               className="mt-2 w-full resize-none rounded-xl bg-white/80 p-3 text-sm outline-none ring-pink-200 focus:ring-2 min-h-32"
             />
           </div>
           <div className="space-y-3">
             <div className="rounded-2xl bg-white/70 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-foreground/60">mood this week</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-foreground/60">mood today</div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {MOODS.map((m) => (
                   <button
@@ -238,21 +244,21 @@ function Planner() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 no-print">
-          <p className="text-sm text-foreground/70 italic">"tiny progress is still progress, sweetheart."</p>
+          <p className="text-sm text-foreground/70 italic">"thodi thodi padhai, roz roz — yahi khushbu hai asli mehnat ki. ✦"</p>
           <AnimatePresence mode="wait">
             {ws.completed ? (
               <motion.div key="done" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-full bg-gradient-to-r from-emerald-200 to-teal-200 px-5 py-2.5 text-sm font-semibold">
-                ✓ week complete ♡
+                ✓ day complete ♡
               </motion.div>
             ) : (
               <motion.button
                 key="cta"
                 initial={{ scale: 0.95 }}
                 whileHover={{ scale: 1.05 }}
-                onClick={completeWeek}
+                onClick={completeDay}
                 className="rounded-full bg-gradient-to-r from-pink-300 via-rose-300 to-violet-300 px-6 py-2.5 text-sm font-semibold text-white shadow-soft"
               >
-                mark week complete ✨
+                mark day complete ✨
               </motion.button>
             )}
           </AnimatePresence>

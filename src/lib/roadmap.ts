@@ -1,1009 +1,1206 @@
+// ─── Types ────────────────────────────────────────────────────────────────────
+
 export type WeekDef = {
-  week: number;
-  phase: 1 | 2 | 3;
+  week: number;      // day number (1–60); field kept as "week" for Supabase compat
+  phase: 1 | 2 | 3; // 1=Study, 2=Revision, 3=Mock Tests
   phaseName: string;
-  title: string;
-  topic: string;
-  learn: string[];
-  practice: string[];
-  build: string[];
+  title: string;     // day topic heading
+  topic: string;     // subject name
+  learn: string[];   // "study" tasks
+  practice: string[]; // "practise" tasks
+  build: string[];   // "revise" tasks
 };
 
+// Alias for semantic clarity inside this file
+export type DayDef = WeekDef;
+
 const PHASES = {
-  1: "Linux & Cloud Foundations",
-  2: "Hands-on Security & Python",
-  3: "Flagship Project & Careers",
+  1: "Study Phase",
+  2: "Revision Phase",
+  3: "Mock Test Phase",
 } as const;
 
 const RAW: Omit<WeekDef, "phaseName">[] = [
-  // Month 1 — Linux, Networking, Git Basics (Weeks 1-4)
+
+  // ── General Awareness — Days 1–7 ──────────────────────────────────────────
+
   {
     week: 1,
     phase: 1,
-    title: "Linux Fundamentals 🐧",
-    topic: "Operating System basics",
+    title: "Ancient & Medieval Indian History 🏛️",
+    topic: "General Awareness",
     learn: [
-      "[Day 1] Install a Linux VM (VirtualBox + Ubuntu) or use WSL2 if on Windows",
-      "[Day 2] Learn the terminal basics: navigation, file ops (ls, cd, cp, mv, rm)",
-      "[Day 3] Permissions, users, groups (chmod, chown)",
-      "[Day 4] Processes, package managers (apt), services",
-      "[Day 5] Shell scripting basics (bash)"
+      "Study Indus Valley, Vedic & Maurya civilisations",
+      "Read about major medieval dynasties: Mughals, Rajputs, Vijayanagara",
+      "Note key rulers, battles and their significance",
     ],
     practice: [
-      "[Day 6] Automate a small task with a bash script (e.g. backup a folder)"
+      "Solve 20 MCQs on ancient & medieval history",
+      "Make a timeline chart of major dynasties",
     ],
     build: [
-      "[Day 7] Review + do OverTheWire Bandit levels 0-5 (teaches Linux + security)"
-    ]
+      "Revise all notes, underline important dates & names",
+    ],
   },
   {
     week: 2,
     phase: 1,
-    title: "Networking Fundamentals 🌐",
-    topic: "TCP/IP & Traffic Inspection",
+    title: "Modern Indian History 🇮🇳",
+    topic: "General Awareness",
     learn: [
-      "[Day 8] What is a network, IP addresses, subnets",
-      "[Day 9] TCP/IP, UDP, ports",
-      "[Day 10] DNS, HTTP/HTTPS",
-      "[Day 11] Firewalls, VPNs basics"
+      "Study the 1857 revolt, formation of Indian National Congress",
+      "Cover Non-Cooperation, Civil Disobedience & Quit India movements",
+      "Key freedom fighters: Gandhi, Bose, Bhagat Singh, Ambedkar",
     ],
     practice: [
-      "[Day 12] Practice: use ping, traceroute, netstat, nslookup on your own machine",
-      "[Day 13] Wireshark basics — capture and inspect your own traffic"
+      "Solve 20 MCQs on modern Indian history",
+      "Write short notes on 5 key events of the freedom struggle",
     ],
     build: [
-      "[Day 14] Review + OverTheWire Bandit levels 6-10"
-    ]
+      "Quick-revise key events with dates from your notes",
+    ],
   },
   {
     week: 3,
     phase: 1,
-    title: "Git & Command Line Discipline 🐙",
-    topic: "Version control & GitHub",
+    title: "Indian Polity & Constitution — Basics 📜",
+    topic: "General Awareness",
     learn: [
-      "[Day 15] Git basics: init, add, commit, push",
-      "[Day 16] Branching, merging, conflicts",
-      "[Day 17] GitHub: create account, set up SSH keys, first repo",
-      "[Day 20] Learn .gitignore, commit message conventions"
+      "Preamble, fundamental rights & duties",
+      "Directive Principles of State Policy (DPSP)",
+      "Structure: Parliament, President, Prime Minister, Supreme Court",
     ],
     practice: [
-      "[Day 18] Write your first README properly (matters for recruiters)",
-      "[Day 21] Review week — clean up your GitHub profile page"
+      "Solve 20 MCQs on Indian Constitution fundamentals",
+      "List all fundamental rights with examples",
     ],
     build: [
-      "[Day 19] Push two existing projects (anti-collision, drowsiness alert) to GitHub with READMEs"
-    ]
+      "Revise Preamble word-by-word; memorise articles 12–35",
+    ],
   },
   {
     week: 4,
     phase: 1,
-    title: "Cloud Fundamentals (AWS) ☁️",
-    topic: "Compute, Storage, and IAM",
+    title: "Polity — Amendments, Schedules & Key Articles 🗂️",
+    topic: "General Awareness",
     learn: [
-      "[Day 22] Create AWS Free Tier account",
-      "[Day 23] AWS core concepts: regions, availability zones, IAM basics",
-      "[Day 24] Launch your first EC2 instance (free tier)",
-      "[Day 25] S3 basics — storage, buckets, permissions",
-      "[Day 26] IAM deep dive — users, roles, policies (core to security)"
+      "Important constitutional amendments: 42nd, 44th, 73rd, 74th, 86th",
+      "All 12 schedules of the Constitution",
+      "Key articles: 356, 370, 21, 32, 226",
     ],
     practice: [
-      "[Day 28-30] Buffer days — catch up, revisit anything shaky"
+      "Solve 20 MCQs on amendments and schedules",
+      "Create a cheat-sheet of all schedules",
     ],
     build: [
-      "[Day 27] Practice: host a static website on S3"
-    ]
+      "Test yourself: cover your notes and recall each schedule's topic",
+    ],
   },
-
-  // Month 2 — AWS Security Basics + First Deployed Project (Weeks 5-8)
   {
     week: 5,
     phase: 1,
-    title: "AWS Security Basics 🔒",
-    topic: "VPC, Firewalls, and Logging",
+    title: "Art & Culture of India 🎨",
+    topic: "General Awareness",
     learn: [
-      "[Days 31–33] VPCs, subnets, security groups, NACLs (AWS Skill Builder)",
-      "[Days 34–35] AWS WAF and Shield basics (conceptual)"
+      "Classical dance forms: Bharatanatyam, Kathak, Odissi, Manipuri, etc.",
+      "UNESCO heritage sites in India",
+      "Major festivals, folk art forms and their states",
     ],
     practice: [
-      "[Days 36–37] CloudTrail and CloudWatch — logging and monitoring basics"
+      "Solve 20 MCQs on Indian art, culture and festivals",
+      "Match folk dances to their states (flashcards)",
     ],
     build: [
-      "Set up a secure AWS base configuration (VPC, WAF concepts, CloudTrail logs)"
-    ]
+      "Revise all heritage sites and associated states",
+    ],
   },
   {
     week: 6,
     phase: 1,
-    title: "First Secured App Deployment 🚀",
-    topic: "Deployment & Infrastructure Security",
+    title: "Geography of India — Physical Features & Climate 🗺️",
+    topic: "General Awareness",
     learn: [
-      "[Days 38–40] Deploy a simple web app (Flask/Node) on EC2"
+      "Major mountain ranges, peaks, passes (Himalayas, Aravalli, Vindhya)",
+      "Plateaus, plains, coastal regions",
+      "Monsoon patterns, climate zones, soil types",
     ],
     practice: [
-      "[Days 41–42] Secure it: restrict security groups, use IAM roles instead of keys, enable HTTPS"
+      "Solve 20 MCQs on Indian physical geography",
+      "Label a blank map of India with major features",
     ],
     build: [
-      "[Day 43] Document what you did and why (your first real security-flavored project)"
-    ]
+      "Revise climate zones and their agricultural products",
+    ],
   },
   {
     week: 7,
     phase: 1,
-    title: "OWASP Top 10 Basics 🛡️",
-    topic: "Web application vulnerabilities",
+    title: "Rivers, States & Neighbouring Countries 🌊",
+    topic: "General Awareness",
     learn: [
-      "[Days 44–46] Learn OWASP Top 10 (the 10 most common web vulnerabilities)"
+      "Major rivers: origin, tributaries, length, related dams",
+      "State capitals, languages, formation dates",
+      "India's neighbours: capitals, currencies, important facts",
     ],
     practice: [
-      "[Days 47–49] Practice identifying these vulnerabilities in sample vulnerable apps"
+      "Solve 20 MCQs on rivers, states and international neighbours",
+      "Write origin and tributaries of 10 major rivers from memory",
     ],
     build: [
-      "Set up OWASP Juice Shop (intentionally vulnerable app to practice on) locally"
-    ]
+      "Full General Awareness flash-revision — all 7 days' notes",
+    ],
   },
+
+  // ── General Science — Days 8–14 ───────────────────────────────────────────
+
   {
     week: 8,
     phase: 1,
-    title: "Juice Shop Challenges & Review 🧪",
-    topic: "Vulnerability analysis",
+    title: "Physics — Measurement, Motion & Force ⚙️",
+    topic: "General Science",
     learn: [
-      "[Days 50–52] Continue Juice Shop challenges"
+      "SI units, measurement instruments",
+      "Newton's laws of motion, speed, velocity, acceleration",
+      "Force types: friction, gravity, tension",
     ],
     practice: [
-      "[Days 53–56] Buffer + review month — make sure EC2/S3/IAM/sec groups make sense"
+      "Solve 20 numericals and MCQs on motion and force",
     ],
     build: [
-      "Document Juice Shop write-up and findings on your GitHub"
-    ]
+      "Revise all formulas — make a formula sheet",
+    ],
   },
-
-  // Month 3-4 — Hands-on Security Practice (Weeks 9-16)
   {
     week: 9,
-    phase: 2,
-    title: "TryHackMe Pre-Security 🎯",
-    topic: "Ethical Hacking Intro",
+    phase: 1,
+    title: "Physics — Light, Sound & Electricity 💡",
+    topic: "General Science",
     learn: [
-      "Start TryHackMe - read Pre Security fundamentals modules"
+      "Reflection, refraction, lenses and mirrors",
+      "Sound: frequency, wavelength, speed in different media",
+      "Ohm's law, circuits, electrical power",
     ],
     practice: [
-      "Complete 'Pre Security' learning path on TryHackMe"
+      "Solve 20 MCQs on optics, sound and electricity",
     ],
     build: [
-      "Document path completion and share it on LinkedIn/GitHub"
-    ]
+      "Revise definitions and formulae from your physics notes",
+    ],
   },
   {
     week: 10,
-    phase: 2,
-    title: "TryHackMe Cyber Security 101 🐾",
-    topic: "Broad Security concepts",
+    phase: 1,
+    title: "Chemistry — Matter, Elements & Compounds 🧪",
+    topic: "General Science",
     learn: [
-      "Read Cyber Security 101 learning path on TryHackMe"
+      "States of matter, physical & chemical changes",
+      "Elements, compounds, mixtures — differences and examples",
+      "Periodic table: first 20 elements, symbols, atomic numbers",
     ],
     practice: [
-      "Complete 'Cyber Security 101' path rooms"
+      "Solve 20 MCQs on matter and periodic table",
+      "Memorise symbols of first 20 elements",
     ],
     build: [
-      "Save summary notes of main modules in your security log"
-    ]
+      "Revise element symbols quiz-style without looking",
+    ],
   },
   {
     week: 11,
-    phase: 2,
-    title: "TryHackMe Jr Penetration Tester I ⚔️",
-    topic: "Active reconnaissance & attacks",
+    phase: 1,
+    title: "Chemistry — Acids, Bases & Everyday Chemistry 🧴",
+    topic: "General Science",
     learn: [
-      "Start Jr Penetration Tester path on TryHackMe"
+      "Acids, bases, salts: pH scale, indicators, neutralisation",
+      "Everyday chemistry: cleaning agents, cooking, rusting, plaster of Paris",
+      "Important chemical formulas in daily life",
     ],
     practice: [
-      "Complete reconnaissance and vulnerability research rooms"
+      "Solve 20 MCQs on acids, bases and everyday chemistry",
     ],
     build: [
-      "Document your hands-on penetration testing progress"
-    ]
+      "Revise everyday chemical reactions and their applications",
+    ],
   },
   {
     week: 12,
-    phase: 2,
-    title: "TryHackMe Jr Penetration Tester II 🛡️",
-    topic: "Web & Network exploitation",
+    phase: 1,
+    title: "Biology — Human Body Systems 🫀",
+    topic: "General Science",
     learn: [
-      "Finish Jr Penetration Tester path modules"
+      "Digestive, circulatory, respiratory systems — organs & functions",
+      "Nervous system, skeletal system, excretory system basics",
+      "Blood types, heart chambers, breathing mechanism",
     ],
     practice: [
-      "Complete web exploitation and privilege escalation rooms"
+      "Solve 20 MCQs on human anatomy and body systems",
+      "Draw and label the digestive system",
     ],
     build: [
-      "Publish your first TryHackMe write-up on a public room"
-    ]
+      "Revise all organ functions and associated diseases",
+    ],
   },
   {
     week: 13,
-    phase: 2,
-    title: "HackTheBox Starting Point Tier 0 🪓",
-    topic: "Penetration Testing Platform",
+    phase: 1,
+    title: "Biology — Plants, Diseases & Nutrition 🌿",
+    topic: "General Science",
     learn: [
-      "Create HackTheBox account and understand VPN connection"
+      "Photosynthesis, plant reproduction, plant parts & functions",
+      "Vitamins, minerals, deficiency diseases",
+      "Common diseases: malaria, TB, dengue, diabetes — causes and prevention",
     ],
     practice: [
-      "Complete HTB Starting Point Tier 0 machines"
+      "Solve 20 MCQs on plants, nutrition and diseases",
     ],
     build: [
-      "Document the walk-through of a Tier 0 machine"
-    ]
+      "Revise deficiency diseases table with vitamins and symptoms",
+    ],
   },
   {
     week: 14,
-    phase: 2,
-    title: "HackTheBox Starting Point Tier 1 & 2 🏰",
-    topic: "Intermediate targets",
+    phase: 1,
+    title: "General Science — Full Revision & Quiz 🔬",
+    topic: "General Science",
     learn: [
-      "Learn basic shell interactions and service enumeration"
+      "Re-read all important formulas and definitions from Days 8–13",
+      "Focus on weak areas identified during practice",
     ],
     practice: [
-      "Complete HTB Starting Point Tier 1 & Tier 2 machines"
+      "Take a timed 50-question General Science mock quiz",
     ],
     build: [
-      "Compile starting point solutions into a GitHub repository"
-    ]
+      "Note down every question you got wrong — these are priority topics",
+    ],
   },
+
+  // ── Reasoning — Days 15–19 ────────────────────────────────────────────────
+
   {
     week: 15,
-    phase: 2,
-    title: "HackTheBox Active Machine I 🤖",
-    topic: "First independent hack",
+    phase: 1,
+    title: "Alphabetical Order, Series & Coding-Decoding 🔡",
+    topic: "Reasoning",
     learn: [
-      "Study write-ups of retired machines by John Hammond"
+      "Alphabetical series: forward, backward, skip patterns",
+      "Number & letter series: find the missing term",
+      "Coding-decoding: letter shift, symbol substitution, number codes",
     ],
     practice: [
-      "Attempt 1-2 active easy machines on HackTheBox"
+      "Solve 30 questions on series and coding-decoding",
     ],
     build: [
-      "Write a detailed local markdown report of target machine enumeration"
-    ]
+      "Revise tricks: EJOTY rule, reverse alphabet positions",
+    ],
   },
   {
     week: 16,
-    phase: 2,
-    title: "HackTheBox Active Machine II 🧠",
-    topic: "Box escalation & write-ups",
+    phase: 1,
+    title: "Direction, Ranking, Blood Relation 🧭",
+    topic: "Reasoning",
     learn: [
-      "Study post-exploitation and privilege escalation vectors"
+      "Direction & distance: 8 directions, displacement problems",
+      "Order & ranking: position from left/right, rank from top/bottom",
+      "Blood relations: family tree diagrams, coding relationships",
     ],
     practice: [
-      "Solve another easy HackTheBox machine"
+      "Solve 30 questions on direction, ranking and blood relations",
     ],
     build: [
-      "Publish HackTheBox write-ups to a GitHub portfolio (recruiters love write-ups)"
-    ]
+      "Draw family tree for 3 different blood relation problems from memory",
+    ],
   },
-
-  // Month 5-6 — Python for Security + Data Skills Crossover (Weeks 17-24)
   {
     week: 17,
-    phase: 2,
-    title: "Python for Security (Foundations) 🐍",
-    topic: "Programming basics",
+    phase: 1,
+    title: "Analogy, Classification, Clock & Calendar 🕰️",
+    topic: "Reasoning",
     learn: [
-      "Python fundamentals review - variables, loops, lists, dicts",
-      "freeCodeCamp Python Course modules"
+      "Analogy: word, number, letter analogies",
+      "Classification (odd one out): find the misfit",
+      "Clock: angle problems, hands position; Calendar: day of week problems",
     ],
     practice: [
-      "Solve 5 easy scripting problems on Python fundamentals"
+      "Solve 30 questions on analogy, classification, clock and calendar",
     ],
     build: [
-      "Create a simple command-line script in Python"
-    ]
+      "Revise clock angle formula; memorise odd days in months and years",
+    ],
   },
   {
     week: 18,
-    phase: 2,
-    title: "Python OOP & File Operations 📂",
-    topic: "Classes and read/write",
+    phase: 1,
+    title: "Mirror Image, Syllogism & Seating Arrangement 🪞",
+    topic: "Reasoning",
     learn: [
-      "Classes, inheritance, and error handling in Python",
-      "Parsing JSON, text files, and using requests library"
+      "Mirror image: vertical/horizontal mirror, clock faces",
+      "Water image: inversion rules",
+      "Syllogism: Venn diagram method, all/some/no statements",
+      "Sitting arrangement: linear (single/double row), circular",
     ],
     practice: [
-      "Write scripts to search and read local config files"
+      "Solve 30 questions on mirror image, syllogism and seating",
     ],
     build: [
-      "Build a script that fetches data from a public vulnerability database API"
-    ]
+      "Practise drawing Venn diagrams for 5 syllogism problems",
+    ],
   },
   {
     week: 19,
-    phase: 2,
-    title: "Python for Security Automation ⚙️",
-    topic: "System automation",
+    phase: 1,
+    title: "Missing Characters, Statement-Assumption & Figures 🔢",
+    topic: "Reasoning",
     learn: [
-      "Study 'Automate the Boring Stuff with Python' (online free version)",
-      "OS module, filesystem operations, and script scheduling"
+      "Missing characters in matrices: find pattern in rows/columns",
+      "Statement & assumption: test if assumption is implicit",
+      "Statement & conclusion: does conclusion follow from statements",
+      "Counting figures: triangles, squares in complex figures",
+      "Non-verbal series: pattern completion with shapes",
     ],
     practice: [
-      "Write automation script to find files of specific extension and archive them"
+      "Solve 40 questions covering all remaining reasoning topics",
     ],
     build: [
-      "Build a directory-watching backup script in Python"
-    ]
+      "Full Reasoning flash-revision — all 5 days' notes and tricks",
+    ],
   },
+
+  // ── Quantitative Ability — Days 20–26 ─────────────────────────────────────
+
   {
     week: 20,
-    phase: 2,
-    title: "Network Scripting with Python 📡",
-    topic: "Socket programming",
+    phase: 1,
+    title: "Number System, Simplification & Decimals 🔢",
+    topic: "Quantitative Ability",
     learn: [
-      "Socket library in Python, connecting to ports programmatically",
-      "Handling network exceptions and timeouts"
+      "Number types: natural, whole, integer, rational, irrational, prime",
+      "BODMAS / PEMDAS rule for simplification",
+      "Decimals and fractions: conversions, operations, recurring decimals",
     ],
     practice: [
-      "Write a script that connects to a local port and reads service banners"
+      "Solve 25 problems on number system and simplification",
     ],
     build: [
-      "Create a basic, multi-threaded port scanner script in Python"
-    ]
+      "Revise divisibility rules (2–11) and prime factorisation shortcuts",
+    ],
   },
   {
     week: 21,
-    phase: 2,
-    title: "Log Analysis with Python (Parsing) 🪵",
-    topic: "Log file manipulation",
+    phase: 1,
+    title: "LCM, HCF, Ratio, Proportion & Percentage 📊",
+    topic: "Quantitative Ability",
     learn: [
-      "Structure of Apache, Nginx, and cloudtrail logs",
-      "Regular expressions (re library) for parsing log lines in Python"
+      "LCM and HCF: prime factorisation and division methods",
+      "Ratio & proportion: direct, inverse, compounded",
+      "Percentage: percentage change, successive change, reverse percentage",
     ],
     practice: [
-      "Write regex to extract IP addresses, status codes, and request paths"
+      "Solve 25 problems on LCM, HCF, ratio and percentage",
     ],
     build: [
-      "Build a script that parses web server logs and reports top 10 IP visitors"
-    ]
+      "Revise percentage equivalents of fractions (1/2=50%, 1/3=33.3%, etc.)",
+    ],
   },
   {
     week: 22,
-    phase: 2,
-    title: "Log Analysis (Pandas Crossover) 🐼",
-    topic: "Log parsing at scale",
+    phase: 1,
+    title: "Roots, Averages, Profit & Loss, Discount 💰",
+    topic: "Quantitative Ability",
     learn: [
-      "Load log data into Pandas DataFrames (your Data Science specialization edge!)",
-      "Filtering, grouping, and aggregations of log events"
+      "Squares, cubes, square roots, cube roots — from memory up to 25",
+      "Average, weighted average, missing term in average",
+      "Profit & loss: CP, SP, profit%, loss%, marked price, discount",
     ],
     practice: [
-      "Filter logs by status code (e.g. 404s, 500s) or failed login requests"
+      "Solve 25 problems on roots, average and profit & loss",
     ],
     build: [
-      "Build a log anomaly script identifying brute-force attempts (5+ failed logins)"
-    ]
+      "Memorise squares up to 25, cubes up to 15 without reference",
+    ],
   },
   {
     week: 23,
-    phase: 2,
-    title: "Intro to SIEM Concepts 📊",
-    topic: "Centralized logging",
+    phase: 1,
+    title: "Simple & Compound Interest, Mensuration 📐",
+    topic: "Quantitative Ability",
     learn: [
-      "Security Information and Event Management (SIEM) architecture",
-      "Elastic Security free tier and ELK stack basics"
+      "Simple Interest: SI = PRT/100 and its variants",
+      "Compound Interest: formula, half-yearly and quarterly cases",
+      "Mensuration 2D: area and perimeter of triangle, rectangle, circle, trapezium",
+      "Mensuration 3D: volume and surface area of cube, cuboid, cylinder, sphere",
     ],
     practice: [
-      "Install and run a local ELK instance (or Elastic Cloud trial)"
+      "Solve 25 problems on interest and mensuration",
     ],
     build: [
-      "Configure a data stream of local system logs into Elasticsearch"
-    ]
+      "Revise all mensuration formulas with a cheat-sheet",
+    ],
   },
   {
     week: 24,
-    phase: 2,
-    title: "ELK Stack Dashboards 📉",
-    topic: "Security dashboards",
+    phase: 1,
+    title: "Partnership, Mixture & Alligation 🤝",
+    topic: "Quantitative Ability",
     learn: [
-      "Kibana search query language, filters, and dashboard creation",
-      "Visualizing log volumes, spikes, and anomalies"
+      "Partnership: simple and compound partnership, profit-sharing",
+      "Mixture: simple mixing, replacement problems",
+      "Alligation: rule of alligation, cross method",
     ],
     practice: [
-      "Create Kibana visualizations for system log events by category"
+      "Solve 25 problems on partnership and mixture-alligation",
     ],
     build: [
-      "Design a basic security monitoring dashboard in Kibana using sample logs"
-    ]
+      "Draw alligation cross-diagrams for 5 problems from memory",
+    ],
   },
-
-  // Month 7-8 — Build Your Flagship Project (Weeks 25-32)
   {
     week: 25,
-    phase: 3,
-    title: "Flagship Project: Architecture Plan 📐",
-    topic: "Log Analysis Dashboard",
+    phase: 1,
+    title: "Time & Work, Time & Distance 🚂",
+    topic: "Quantitative Ability",
     learn: [
-      "System design: data ingestion -> database storage -> API -> Dashboard UI",
-      "Download security logs datasets (e.g., from Kaggle or public sources)"
+      "Time & work: individual rates, pipes and cisterns, efficiency method",
+      "Time & distance: speed, relative speed, upstream/downstream",
+      "Trains: length, platform, crossing problems",
     ],
     practice: [
-      "Draw the architectural components of your dashboard project"
+      "Solve 25 problems on time-work and time-distance",
     ],
     build: [
-      "Create your project folder, initialize git, and set up your dev env"
-    ]
+      "Revise unit conversions: km/h ↔ m/s; minutes ↔ hours",
+    ],
   },
   {
     week: 26,
-    phase: 3,
-    title: "Flagship Project: Data Ingestion 📥",
-    topic: "Log Analysis Dashboard",
+    phase: 1,
+    title: "Trigonometry, Algebra & Geometry 📏",
+    topic: "Quantitative Ability",
     learn: [
-      "Creating log watcher script in Python",
-      "Database schema design (SQLite/PostgreSQL) to store event logs"
+      "Trigonometry: sin, cos, tan values for 0°, 30°, 45°, 60°, 90°",
+      "Trigonometric identities: sin²θ + cos²θ = 1, etc.",
+      "Basic algebra: linear equations, quadratic equations",
+      "Geometry: angles, triangles (Pythagoras, congruence), circles (chord, tangent)",
     ],
     practice: [
-      "Write ingestion script to parse logs in real-time and save to database"
+      "Solve 25 problems on trigonometry, algebra and geometry",
     ],
     build: [
-      "Build the automated log loader database pipeline"
-    ]
+      "Full Quant flash-revision — all formulas from Days 20–26",
+    ],
   },
+
+  // ── English Language — Days 27–31 ─────────────────────────────────────────
+
   {
     week: 27,
-    phase: 3,
-    title: "Flagship Project: Detection Logic I ⚙️",
-    topic: "Log Analysis Dashboard",
+    phase: 1,
+    title: "Grammar Basics & Spot the Error ✏️",
+    topic: "English Language",
     learn: [
-      "Rule-based alerting: brute force logins, geodistribution anomalies",
-      "Creating alert tables in database"
+      "Parts of speech: noun, pronoun, verb, adjective, adverb, preposition",
+      "Subject-verb agreement, articles (a, an, the)",
+      "Spot the error: common error types — tense, preposition, subject-verb",
     ],
     practice: [
-      "Code the Python rules to detect at least 3 types of suspicious logs"
+      "Solve 25 error-spotting questions",
+      "Identify grammar rules violated in each wrong sentence",
     ],
     build: [
-      "Implement the backend alert generator running on log ingestion"
-    ]
+      "Revise subject-verb agreement rules with examples",
+    ],
   },
   {
     week: 28,
-    phase: 3,
-    title: "Flagship Project: Detection Logic II 🧬",
-    topic: "Log Analysis Dashboard",
+    phase: 1,
+    title: "Fill in the Blanks, Synonyms & Antonyms 📖",
+    topic: "English Language",
     learn: [
-      "IP reputation checks and API integrations (e.g. AbuseIPDB)",
-      "Threshold metrics and sliding-window logic in Python"
+      "Fill in the blanks: contextual vocabulary, prepositions, conjunctions",
+      "Synonyms: 50 important word pairs for competitive exams",
+      "Antonyms: 50 important word pairs for competitive exams",
     ],
     practice: [
-      "Integrate threat intelligence lookup API for parsed client IPs"
+      "Solve 25 fill-in-the-blank and 25 synonym/antonym questions",
     ],
     build: [
-      "Build threat reputation enrichment into the alert generator"
-    ]
+      "Revise all vocabulary flashcards; mark words you confuse",
+    ],
   },
   {
     week: 29,
-    phase: 3,
-    title: "Flagship Project: Backend API 🔌",
-    topic: "Log Analysis Dashboard",
+    phase: 1,
+    title: "Spellings & Idioms and Phrases 💬",
+    topic: "English Language",
     learn: [
-      "FastAPI framework in Python, routing, CORS, and JSON response models",
-      "Database querying with SQLAlchemy"
+      "Correct spellings of commonly misspelled words (100-word list)",
+      "Idioms & phrases: meaning and usage of 50 common expressions",
     ],
     practice: [
-      "Create API endpoints to fetch alert counts, log stats, and threat IPs"
+      "Solve 25 spelling questions and 25 idiom/phrase questions",
     ],
     build: [
-      "Deliver the FastAPI backend server exposing JSON endpoints"
-    ]
+      "Read 5 idioms aloud with example sentences to aid memory",
+    ],
   },
   {
     week: 30,
-    phase: 3,
-    title: "Flagship Project: Frontend Dashboard 🖥️",
-    topic: "Log Analysis Dashboard",
+    phase: 1,
+    title: "Sentence Improvement, Active/Passive Voice 🔄",
+    topic: "English Language",
     learn: [
-      "Streamlit dashboard layouts or lightweight React + Chart.js",
-      "Connecting UI components to the FastAPI backend endpoints"
+      "Sentence improvement: identify and rewrite awkward or incorrect sentences",
+      "Active voice ↔ Passive voice: transformation rules for all tenses",
     ],
     practice: [
-      "Design charts for log metrics over time and alert distribution pie chart"
+      "Transform 20 sentences from active to passive and vice versa",
+      "Solve 20 sentence improvement MCQs",
     ],
     build: [
-      "Assemble the dashboard UI displaying real-time security alerts"
-    ]
+      "Revise passive voice formation for each tense with a chart",
+    ],
   },
   {
     week: 31,
-    phase: 3,
-    title: "Flagship Project: AWS Deployment 🌐",
-    topic: "Log Analysis Dashboard",
+    phase: 1,
+    title: "Direct/Indirect Speech, Sentence Shuffling & Tenses 🗣️",
+    topic: "English Language",
     learn: [
-      "AWS EC2 deployment, reverse proxy with Nginx, Gunicorn configuration",
-      "AWS Security Groups - locking down ports, HTTPS configuration"
+      "Direct to indirect narration: pronoun changes, tense backshift, time expressions",
+      "Sentence shuffling (para-jumbles): identify logical order",
+      "Tenses: all 12 tenses with examples and usage signals",
     ],
     practice: [
-      "Deploy the backend, database, and dashboard UI on an EC2 instance"
+      "Solve 15 narration, 15 para-jumble, and 15 tense questions",
     ],
     build: [
-      "Deploy your security dashboard live with restricted access policies"
-    ]
-  },
-  {
-    week: 32,
-    phase: 3,
-    title: "Flagship Project: Recruiter Documentation 📖",
-    topic: "Log Analysis Dashboard",
-    learn: [
-      "Technical writing, documenting features, system design, and architecture",
-      "Recording a 2-minute video walkthrough of your project in action"
+      "Full English flash-revision — all 5 days' grammar rules",
     ],
-    practice: [
-      "Review and refine repository file structure, add installation instructions"
-    ],
-    build: [
-      "Publish a beautiful, recruiter-ready GitHub README for your flagship dashboard"
-    ]
   },
 
-  // Month 9-10 — Resume, Applications, Outreach (Weeks 33-40)
+  // ── Hindi Language — Days 32–36 ───────────────────────────────────────────
+
   {
-    week: 33,
-    phase: 3,
-    title: "Resume glow-up ✨",
-    topic: "Job hunt",
+    week: 32,
+    phase: 1,
+    title: "वर्ण, शब्द, संज्ञा, सर्वनाम 🅰️",
+    topic: "Hindi Language",
     learn: [
-      "Write a tech resume focusing on Security + Cloud + Data Engineering",
-      "Formatting impact-driven bullet points for flagship and college projects"
+      "वर्णमाला: स्वर (11), व्यंजन (33+4), अयोगवाह",
+      "शब्द भेद: तत्सम, तद्भव, देशज, विदेशी",
+      "संज्ञा के भेद: व्यक्तिवाचक, जातिवाचक, भाववाचक, समूहवाचक, द्रव्यवाचक",
+      "सर्वनाम के भेद: पुरुषवाचक, निजवाचक, निश्चयवाचक, अनिश्चयवाचक, प्रश्नवाचक, संबंधवाचक",
     ],
     practice: [
-      "Tailor your resume format based on industry templates"
+      "25 MCQ हल करें — संज्ञा और सर्वनाम पर",
     ],
     build: [
-      "Deliver a final polished PDF resume ready for application submissions"
-    ]
+      "वर्णमाला और संज्ञा-भेद को बिना देखे लिखें",
+    ],
+  },
+  {
+    week: 33,
+    phase: 1,
+    title: "विशेषण, क्रिया, काल, लिंग, वचन, कारक 📝",
+    topic: "Hindi Language",
+    learn: [
+      "विशेषण के भेद और उनके उदाहरण",
+      "क्रिया: सकर्मक, अकर्मक, क्रियाविशेषण",
+      "काल: भूत, वर्तमान, भविष्य — उपभेद सहित",
+      "वचन (एकवचन/बहुवचन), लिंग (स्त्रीलिंग/पुल्लिंग), कारक (8 कारक) विभक्तियाँ",
+    ],
+    practice: [
+      "25 MCQ — विशेषण, क्रिया, काल, वचन, लिंग, कारक पर",
+    ],
+    build: [
+      "आठों कारक और उनकी विभक्तियाँ याद करें",
+    ],
   },
   {
     week: 34,
-    phase: 3,
-    title: "LinkedIn & GitHub Polish 🕸️",
-    topic: "Job hunt",
+    phase: 1,
+    title: "तद्भव-तत्सम, अलंकार, विकारी/अविकारी शब्द 🎭",
+    topic: "Hindi Language",
     learn: [
-      "Optimize LinkedIn profile: headlines, search keywords, featured projects",
-      "GitHub profile layout, pinning repositories, and setting up profile README"
+      "तद्भव-तत्सम: 100 महत्त्वपूर्ण शब्द-युग्म",
+      "विकारी शब्द (संज्ञा, सर्वनाम, विशेषण, क्रिया) और अविकारी शब्द (अव्यय)",
+      "अलंकार: शब्दालंकार (अनुप्रास, यमक, श्लेष) और अर्थालंकार (उपमा, रूपक, उत्प्रेक्षा)",
     ],
     practice: [
-      "Connect with 10+ cybersecurity engineers and cloud practitioners"
+      "25 MCQ — तद्भव-तत्सम और अलंकार पर",
     ],
     build: [
-      "Make your LinkedIn and GitHub profiles look professional and aligned"
-    ]
+      "तद्भव-तत्सम की सूची को फ्लैशकार्ड से दोहराएं",
+    ],
   },
   {
     week: 35,
-    phase: 3,
-    title: "Target Company Research 🔍",
-    topic: "Job hunt",
+    phase: 1,
+    title: "पद, पदबंध, मुहावरे, लोकोक्तियाँ, संधि 🔗",
+    topic: "Hindi Language",
     learn: [
-      "Identify established global companies, tech MNCs, and security teams",
-      "Research companies with overseas internship programs"
+      "पद और पदबंध: संज्ञा पदबंध, क्रिया पदबंध, विशेषण पदबंध",
+      "संधि: स्वर संधि (दीर्घ, गुण, वृद्धि, यण, अयादि), व्यंजन संधि, विसर्ग संधि",
+      "मुहावरे और लोकोक्तियाँ: 50 महत्त्वपूर्ण मुहावरे और उनके अर्थ",
     ],
     practice: [
-      "List 20 target companies with active cybersecurity or infrastructure teams"
+      "25 MCQ — संधि, मुहावरे और लोकोक्तियाँ पर",
     ],
     build: [
-      "Create a job application and outreach tracking spreadsheet"
-    ]
+      "संधि के नियम और मुहावरों की सूची बिना देखे लिखें",
+    ],
   },
   {
     week: 36,
-    phase: 3,
-    title: "Cold Outreach & Connections ☕",
-    topic: "Job hunt",
+    phase: 1,
+    title: "उपसर्ग, प्रत्यय, समास, पर्यायवाची, विलोम 📚",
+    topic: "Hindi Language",
     learn: [
-      "Learn cold messaging and emailing etiquettes, asking for career guidance",
-      "Drafting short templates tailored to cloud and security practitioners"
+      "उपसर्ग: हिंदी, संस्कृत, उर्दू उपसर्ग — 50 उदाहरण",
+      "प्रत्यय: कृत् और तद्धित प्रत्यय — 50 उदाहरण",
+      "समास: 6 प्रकार (अव्ययीभाव, तत्पुरुष, कर्मधारय, द्विगु, द्वंद्व, बहुव्रीहि)",
+      "पर्यायवाची: 50 महत्त्वपूर्ण शब्द | विलोम: 50 महत्त्वपूर्ण शब्द",
+      "अनेकार्थी शब्द, वाक्य शोधन, विराम चिह्न, अनेक शब्दों के लिए एक शब्द",
     ],
     practice: [
-      "Reach out to 5 security engineers or VIT Pune seniors in target firms"
+      "30 MCQ — समास, पर्यायवाची, विलोम, एकार्थी शब्द पर",
     ],
     build: [
-      "Book at least 1-2 informal coffee chats or advisory calls"
-    ]
+      "पूरी Hindi का फ्लैश-रिवीजन — दिन 32-36 के नोट्स",
+    ],
   },
+
+  // ── Haryana GK — Days 37–48 ───────────────────────────────────────────────
+
   {
     week: 37,
-    phase: 3,
-    title: "Tailored Applications I 🎯",
-    topic: "Job hunt",
+    phase: 1,
+    title: "Haryana History — Ancient Period 🏺",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Analyzing job descriptions to match keyword matching",
-      "Drafting customized cover letters or introduction notes"
+      "Haryana in prehistoric times: Kalibangan, Rakhigarhi (IVC sites)",
+      "Vedic period: Haryana as the land of Mahabharata (Kurukshetra)",
+      "Rulers of ancient Haryana: Pandavas, Mauryas, Guptas",
     ],
     practice: [
-      "Customize resume points for 5 roles"
+      "Solve 20 MCQs on ancient Haryana history",
     ],
     build: [
-      "Submit first 5 high-quality job/internship applications"
-    ]
+      "List all major archaeological sites in Haryana with their districts",
+    ],
   },
   {
     week: 38,
-    phase: 3,
-    title: "Tailored Applications II 🚀",
-    topic: "Job hunt",
+    phase: 1,
+    title: "Haryana — Medieval, Modern & Freedom Movement 🏇",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Exploring job boards: LinkedIn Jobs, Wellfound, corporate careers page"
+      "Medieval Haryana: Prithviraj Chauhan, Tarain battles, Sultanate and Mughal rule",
+      "Modern period: 1857 revolt in Haryana, famous martyrs",
+      "Formation of Haryana state (1 November 1966), Punjabi Suba movement",
     ],
     practice: [
-      "Submit 10 more tailored applications"
+      "Solve 20 MCQs on medieval and modern Haryana history",
     ],
     build: [
-      "Update application tracker spreadsheet with recruiter responses"
-    ]
+      "Note all freedom fighters from Haryana with their districts",
+    ],
   },
   {
     week: 39,
-    phase: 3,
-    title: "Project Pitch Preparation 🗣️",
-    topic: "Interview prep",
+    phase: 1,
+    title: "Haryana Geography — Features, Rivers & Climate 🌾",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Practice explaining technical architectures, choices, and mitigations out loud",
-      "Structuring project stories (Challenge -> Action -> Result)"
+      "Location: coordinates, boundaries, neighbouring states",
+      "Physical divisions: Shivalik hills, Ghaggar plain, Aravalli range",
+      "Rivers: Yamuna, Ghaggar, Saraswati (mythical), Tangri, Markanda",
+      "Climate: semi-arid, monsoon; average rainfall, temperature",
     ],
     practice: [
-      "Record yourself presenting the flagship project for 5 minutes (no notes)"
+      "Solve 20 MCQs on Haryana geography",
+      "Draw a map of Haryana marking divisions and major rivers",
     ],
     build: [
-      "Refine your project presentation and speaking cadence based on recordings"
-    ]
+      "Revise all district names (22 districts), headquarters and divisions",
+    ],
   },
   {
     week: 40,
-    phase: 3,
-    title: "Coding Interview Basics 🧠",
-    topic: "Interview prep",
+    phase: 1,
+    title: "Haryana Economy — Agriculture & Industries 🚜",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Basic DSA patterns: arrays, hashing, two pointers, strings"
+      "Major crops: wheat, rice, sugarcane, cotton, mustard",
+      "Major industries: automobile (Gurugram-Manesar), textiles, pottery (Hisar)",
+      "Key economic statistics: per capita income, state GDP, GSDP",
+      "Major irrigation canals: Western Yamuna Canal, SYL dispute",
     ],
     practice: [
-      "Solve first 15 problems of NeetCode 75 list"
+      "Solve 20 MCQs on Haryana economy and agriculture",
     ],
     build: [
-      "Create a coding-prep repository on GitHub to track your DSA notes"
-    ]
+      "List top 5 crops and their producing districts",
+    ],
   },
-
-  // Month 11-12 — Interview Prep & Final Sprint (Weeks 41-52)
   {
     week: 41,
-    phase: 3,
-    title: "Security Interview Theory I 📚",
-    topic: "Interview prep",
+    phase: 1,
+    title: "Haryana Civics & Polity — Govt Structure 🏛️",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Networking security questions: TCP handshake, DNS attacks, SSL/TLS negotiation, VPNs"
+      "Governor, Chief Minister, State Legislature (unicameral Vidhan Sabha)",
+      "Lok Sabha seats (10) and Rajya Sabha seats (5) from Haryana",
+      "State capital: Chandigarh (shared); Judicial capital: Chandigarh",
+      "22 districts, 6 divisions, 93 sub-divisions (tehsils), 22 district courts",
+      "Haryana Civil Services structure; important government schemes",
     ],
     practice: [
-      "Practice explaining networking models out loud"
+      "Solve 20 MCQs on Haryana government structure",
     ],
     build: [
-      "Document network security interview notes in your prep repository"
-    ]
+      "Memorise current Governor, CM, Speaker of Haryana",
+    ],
   },
   {
     week: 42,
-    phase: 3,
-    title: "Security Interview Theory II 🏷️",
-    topic: "Interview prep",
+    phase: 1,
+    title: "Haryana Environment — Forests, Wildlife & Parks 🌳",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Application & Cloud security: OWASP mitigations, IAM policies, VPC peerings, S3 security"
+      "Forest cover: percentage, types (tropical dry deciduous)",
+      "Wildlife sanctuaries: Sultanpur Bird Sanctuary, Kalesar National Park, Chilla Wildlife Sanctuary",
+      "State animal: Blackbuck; State bird: Black Francolin (Kala Teetar); State tree: Peepal; State flower: Lotus",
+      "Environmental issues: groundwater depletion, air quality (NCR region)",
     ],
     practice: [
-      "Solve practice quiz questions on web vulnerability patching"
+      "Solve 20 MCQs on Haryana environment and wildlife",
     ],
     build: [
-      "Document cloud security and OWASP mitigation interview notes"
-    ]
+      "Revise all state symbols (animal, bird, tree, flower, sport)",
+    ],
   },
   {
     week: 43,
-    phase: 3,
-    title: "Behavioral Interview & STAR Method 🎭",
-    topic: "Interview prep",
+    phase: 1,
+    title: "Haryana Art & Culture — Folk Dances & Music 🥁",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "STAR methodology (Situation, Task, Action, Result) for behavioral questions",
-      "Handling public speaking discomfort by structuring answers clearly"
+      "Folk dances: Phag, Dhamal, Khoria, Gugga, Loor, Saang",
+      "Folk music: Ragini, Tappe, Saaang, Jhoomr",
+      "Famous folk artists, classical musicians from Haryana",
+      "Haryanvi cinema and literature",
     ],
     practice: [
-      "Record behavioral responses to: 'Tell me about a time you failed', 'Why security?'"
+      "Solve 20 MCQs on Haryana art, folk dances and music",
     ],
     build: [
-      "Write down 5 behavioral stories ready to present"
-    ]
+      "Match each folk dance to its occasion or community",
+    ],
   },
   {
     week: 44,
-    phase: 3,
-    title: "Mock Interview Practice 🤝",
-    topic: "Interview prep",
+    phase: 1,
+    title: "Haryana Customs, Society & Traditions 🎪",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Strategies for thinking out loud under pressure",
-      "Structuring answers during whiteboard architecture reviews"
+      "Major festivals: Teej, Baisakhi, Gugga Navami, Lohri, Holi of Haryana",
+      "Traditional dress: Dhoti-Kurta, Phulkari, Ghunghat custom",
+      "Khap Panchayats: role, history, controversies",
+      "Important fairs: Surajkund Mela, Pinjore Heritage Festival",
     ],
     practice: [
-      "Conduct a mock interview session with a peer or record yourself answering live"
+      "Solve 20 MCQs on Haryana customs and society",
     ],
     build: [
-      "Log feedback points and areas of technical/behavioral weakness to address"
-    ]
+      "Write 5 unique facts about Haryanvi customs from memory",
+    ],
   },
   {
     week: 45,
-    phase: 3,
-    title: "Application & Interview Sprint I ⚡",
-    topic: "Job hunt",
+    phase: 1,
+    title: "Haryana Literature — Writers & Folk Literature ✍️",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "First-round screening etiquette, explaining your background and BTech timeline"
+      "Notable Haryanvi/Hindi writers: Kavi Surdas (Haryana connection), Maithili Sharan Gupt",
+      "Modern writers: Manohar Lal, Bansi Lal (political figures who also wrote)",
+      "Folk literature: proverbs, folk songs, Ragini tradition",
+      "Haryana Sahitya Academy and its awards",
     ],
     practice: [
-      "Submit 5 targeted applications, follow up with recruiters on LinkedIn"
+      "Solve 20 MCQs on Haryana literature and folk traditions",
     ],
     build: [
-      "Log screening results and questions asked in your tracker"
-    ]
+      "List 10 famous personalities from Haryana (writers, artists, sportspersons)",
+    ],
   },
   {
     week: 46,
-    phase: 3,
-    title: "Application & Interview Sprint II ⚔️",
-    topic: "Job hunt",
+    phase: 1,
+    title: "Haryana Current Affairs — Schemes & Appointments 📰",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Techniques for technical take-home assignments"
+      "Key Haryana government schemes: Mhara Gaon Jagmag Gaon, Deen Dayal Jan Awas Yojana, Saksham Yojana, Mukhyamantri Vivah Shagun Yojana",
+      "Recent appointments: Governor, CM, DGP, Chief Secretary",
+      "Budget highlights and new policy announcements",
     ],
     practice: [
-      "Submit 5 targeted applications, schedule technical rounds"
+      "Solve 20 MCQs on Haryana government schemes",
+      "Read the Haryana government official website news for latest schemes",
     ],
     build: [
-      "Complete any first-round technical screens or coding assessments"
-    ]
+      "Make a list of top 10 Haryana state schemes with their purpose",
+    ],
   },
   {
     week: 47,
-    phase: 3,
-    title: "Application & Interview Sprint III 🛡️",
-    topic: "Job hunt",
+    phase: 1,
+    title: "Haryana Current Affairs — Sports, Awards & Events 🏅",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Architecture design questions - explaining security controls in cloud designs"
+      "Haryana sports achievements: Olympic medals (Sakshi Malik, Bajrang Punia, Neeraj Chopra — Panipat connection)",
+      "State sports award: Bhim Award",
+      "Key stadiums and sports facilities in Haryana",
+      "Recent events: elections, major disasters, state-level achievements",
     ],
     practice: [
-      "Submit 5 targeted applications, complete mid-stage interviews"
+      "Solve 20 MCQs on Haryana sports and recent events",
     ],
     build: [
-      "Revise cloud architecture and security group setups before loops"
-    ]
+      "List all Haryana sportspersons who have won national/international medals",
+    ],
   },
   {
     week: 48,
-    phase: 3,
-    title: "Application & Interview Sprint IV 🚀",
-    topic: "Job hunt",
+    phase: 1,
+    title: "Haryana GK — Full Revision & Quiz 🏆",
+    topic: "General Knowledge of Haryana",
     learn: [
-      "Aligning project deliverables with target companies' engineering goals"
+      "Re-read all Haryana GK notes from Days 37–47",
+      "Focus on districts, rivers, schemes, sports, culture weak spots",
     ],
     practice: [
-      "Submit final batch of 5 targeted applications, finalize scheduling"
+      "Take a timed 50-question Haryana GK mock quiz",
     ],
     build: [
-      "Review pipeline status and log manager interview insights"
-    ]
+      "Note every wrong answer — revise those topics one final time",
+    ],
   },
+
+  // ── Revision Phase — Days 49–54 ───────────────────────────────────────────
+
   {
     week: 49,
-    phase: 3,
-    title: "Interview Marathon 🏃",
-    topic: "Job hunt",
+    phase: 2,
+    title: "Revise General Awareness & General Science 📖",
+    topic: "Revision Phase",
     learn: [
-      "Sustaining momentum and managing energy across multiple active loops"
+      "Re-read all GA notes: history, polity, art, geography",
+      "Re-read all General Science notes: physics, chemistry, biology",
     ],
     practice: [
-      "Complete 3 real technical or behavioral interviews"
+      "Solve 30 mixed MCQs from GA + Science combined",
     ],
     build: [
-      "Add interview questions and responses to your feedback log"
-    ]
+      "Mark weak topics with red — these need one more targeted revision tomorrow",
+    ],
   },
   {
     week: 50,
-    phase: 3,
-    title: "Negotiation Week 🤝",
-    topic: "Job hunt",
+    phase: 2,
+    title: "Revise Reasoning & Quantitative Ability 🧮",
+    topic: "Revision Phase",
     learn: [
-      "Salary negotiation techniques, evaluating benefits and growth potential"
+      "Re-read all Reasoning tricks, shortcuts and diagram methods",
+      "Re-read all Quantitative formulas — create a final formula sheet",
     ],
     practice: [
-      "Practice negotiation conversation flows with a friend or record yourself"
+      "Solve 30 mixed MCQs from Reasoning + Quant combined",
     ],
     build: [
-      "Compile compensation packages and write down targets for base/perks"
-    ]
+      "Time yourself: can you solve 30 Reasoning questions in 20 minutes?",
+    ],
   },
   {
     week: 51,
-    phase: 3,
-    title: "Offer & Finalization 🎉",
-    topic: "Job hunt",
+    phase: 2,
+    title: "Revise English & Hindi Language 🌐",
+    topic: "Revision Phase",
     learn: [
-      "Reviewing employment contracts and understanding visa processing schedules"
+      "Re-read all English grammar rules, vocabulary, idioms",
+      "Re-read all Hindi grammar: संधि, समास, मुहावरे, तद्भव-तत्सम",
     ],
     practice: [
-      "Compare offers, finalize details, and accept your best-fit offer"
+      "Solve 25 English + 25 Hindi MCQs",
     ],
     build: [
-      "Signed offer letter / internship agreement ready! ✦"
-    ]
+      "Read 5 idioms and 5 muhavare aloud with their meanings",
+    ],
   },
   {
     week: 52,
-    phase: 3,
-    title: "You did it! 🎓",
-    topic: "Celebration",
+    phase: 2,
+    title: "Revise Haryana GK Weak Areas 🔁",
+    topic: "Revision Phase",
     learn: [
-      "Reflecting on the year-long roadmap, consistency, and professional growth"
+      "Focus only on the Haryana GK topics you marked as weak",
+      "Re-read schemes, districts, sports, folk culture",
     ],
     practice: [
-      "Write a final, personal thank-you letter to yourself for sticking to the plan"
+      "Solve 30 targeted Haryana GK MCQs on your weak topics",
     ],
     build: [
-      "Pack your bags, update your profile headline, and celebrate your achievement!"
-    ]
-  }
+      "Write 5 facts you keep forgetting about Haryana — on paper, 3 times each",
+    ],
+  },
+  {
+    week: 53,
+    phase: 2,
+    title: "Full-Syllabus Flashcard & Formula Revision ⚡",
+    topic: "Revision Phase",
+    learn: [
+      "Go through every flashcard set you've made across all subjects",
+      "Revise the master formula sheet (Quant + Science)",
+    ],
+    practice: [
+      "Take a 100-question rapid-fire quiz (all subjects combined)",
+    ],
+    build: [
+      "Highlight every topic that still feels shaky — last chance before mocks",
+    ],
+  },
+  {
+    week: 54,
+    phase: 2,
+    title: "Previous Year Papers Analysis 📄",
+    topic: "Revision Phase",
+    learn: [
+      "Solve 2 Haryana Group D / HSSC previous year question papers",
+      "Analyse the paper pattern: subject-wise question count, difficulty",
+    ],
+    practice: [
+      "Re-do questions you got wrong in the previous papers",
+    ],
+    build: [
+      "Make a priority list of topics that appear most frequently in past papers",
+    ],
+  },
+
+  // ── Mock Test Phase — Days 55–60 ──────────────────────────────────────────
+
+  {
+    week: 55,
+    phase: 3,
+    title: "Full-Length Mock Test 1 + Analysis 📝",
+    topic: "Mock Test Phase",
+    learn: [
+      "Sit a timed full mock test under exam conditions (90 questions, 90 minutes)",
+    ],
+    practice: [
+      "After test: analyse each wrong answer — subject-wise error count",
+    ],
+    build: [
+      "Revise all topics where you scored below 50% in this mock",
+    ],
+  },
+  {
+    week: 56,
+    phase: 3,
+    title: "Full-Length Mock Test 2 + Analysis 📝",
+    topic: "Mock Test Phase",
+    learn: [
+      "Sit a second full mock test — aim to improve from Mock 1 score",
+    ],
+    practice: [
+      "Compare score with Mock 1 — which subjects improved, which didn't?",
+    ],
+    build: [
+      "Targeted 1-hour revision of your lowest-scoring subject from Mock 2",
+    ],
+  },
+  {
+    week: 57,
+    phase: 3,
+    title: "Full-Length Mock Test 3 + Analysis 📝",
+    topic: "Mock Test Phase",
+    learn: [
+      "Sit a third full mock test — focus on accuracy and time management",
+    ],
+    practice: [
+      "Track your time per section — are you spending too long on any area?",
+    ],
+    build: [
+      "Revision sprint: Haryana GK + Reasoning (highest-impact subjects)",
+    ],
+  },
+  {
+    week: 58,
+    phase: 3,
+    title: "Sectional Tests — Weak Subjects Only 🎯",
+    topic: "Mock Test Phase",
+    learn: [
+      "Identify your 2 weakest subjects from Mocks 1–3",
+    ],
+    practice: [
+      "Solve 2 sectional tests (30 questions each) on those weak subjects",
+    ],
+    build: [
+      "Final formula and fact revision for those weak subjects",
+    ],
+  },
+  {
+    week: 59,
+    phase: 3,
+    title: "Full-Length Mock Test 4 + Analysis 📝",
+    topic: "Mock Test Phase",
+    learn: [
+      "Sit the final full mock test — simulate exam day routine",
+      "Wake at same time as exam day, eat light, no distractions",
+    ],
+    practice: [
+      "Review only factual errors — don't revise strategy now",
+    ],
+    build: [
+      "Write down your top 10 most important last-minute facts to remember",
+    ],
+  },
+  {
+    week: 60,
+    phase: 3,
+    title: "Final Revision + Confidence Building ✨",
+    topic: "Mock Test Phase",
+    learn: [
+      "Light revision only — your top 10 facts, formula sheet, Haryana GK highlights",
+    ],
+    practice: [
+      "Do 20 easy questions (ones you always get right) — build confidence",
+    ],
+    build: [
+      "Rest well, sleep early, lay out your exam clothes. You're ready, Poojaa! ✦",
+    ],
+  },
 ];
 
 export const ROADMAP: WeekDef[] = RAW.map((w) => ({ ...w, phaseName: PHASES[w.phase] }));
 
+// ─── Habits ──────────────────────────────────────────────────────────────────
+
 export const HABITS = [
-  { id: "code", label: "coded today", emoji: "💻" },
-  { id: "solve", label: "solved problems / CTFs", emoji: "🧠" },
-  { id: "watch", label: "watched security lectures", emoji: "📺" },
-  { id: "water", label: "drank water", emoji: "💧" },
-  { id: "sleep", label: "slept properly", emoji: "🌙" },
-  { id: "grass", label: "touched grass", emoji: "🌿" },
-  { id: "nodoom", label: "no doomscrolling", emoji: "📵" },
-  { id: "github", label: "pushed to GitHub", emoji: "🐙" },
+  { id: "studied", label: "studied today", emoji: "📖" },
+  { id: "practiced_qs", label: "solved practice questions", emoji: "📝" },
+  { id: "revised", label: "revised previous topics", emoji: "🔁" },
+  { id: "read_current", label: "read Haryana current affairs", emoji: "📰" },
+  { id: "formula_rev", label: "revised formulas / vocab", emoji: "🧮" },
+  { id: "no_phone", label: "no phone distraction time", emoji: "📵" },
+  { id: "slept_well", label: "slept 7–8 hours", emoji: "🌙" },
 ];
 
+// ─── Moods ───────────────────────────────────────────────────────────────────
+
 export const MOODS = [
-  { id: "sleepy", label: "sleepy bean", emoji: "😴" },
-  { id: "productive", label: "productive cutie", emoji: "🌸" },
-  { id: "overwhelmed", label: "emotionally overwhelmed", emoji: "🫧" },
-  { id: "goblin", label: "coding goblin mode", emoji: "👹" },
-  { id: "locked", label: "locked in", emoji: "🔒" },
-  { id: "romantic", label: "romanticizing life", emoji: "💌" },
+  { id: "sleepy", label: "thodi neend aai", emoji: "😴" },
+  { id: "productive", label: "productive rahi", emoji: "🌸" },
+  { id: "overwhelmed", label: "thoda stress tha", emoji: "🫧" },
+  { id: "locked", label: "ek dum focused", emoji: "🔒" },
+  { id: "hopeful", label: "umeedwaar", emoji: "✨" },
+  { id: "proud", label: "khud pe fakhr", emoji: "💪" },
 ];
+
+// ─── Mock Test Log (replaces Projects) ───────────────────────────────────────
 
 export const PROJECTS = [
   {
-    id: "anti_collision",
-    title: "Anti-collision system app",
-    blurb: "Safety-first application designed to prevent physical collisions using computer vision and sensor data.",
-    stack: ["Python", "OpenCV", "Sensor API", "NumPy"],
+    id: "mock_test_1",
+    title: "Full Mock Test 1",
+    blurb: "First full-length Haryana Group D practice test. Track your score, time taken, and subject-wise breakdown.",
+    stack: ["GA", "Science", "Reasoning", "Quant", "English", "Hindi", "Haryana GK"],
     gradient: "from-pink-200 via-rose-200 to-purple-200",
   },
   {
-    id: "drowsiness_alert",
-    title: "Drowsiness alert system",
-    blurb: "Real-time webcam fatigue monitor linked to Arduino hardware triggers to keep drivers alert.",
-    stack: ["Arduino", "Python", "Webcam API", "OpenCV"],
+    id: "mock_test_2",
+    title: "Full Mock Test 2",
+    blurb: "Second full-length practice test. Compare with Test 1 — note which subjects improved.",
+    stack: ["GA", "Science", "Reasoning", "Quant", "English", "Hindi", "Haryana GK"],
     gradient: "from-sky-200 via-cyan-200 to-blue-200",
   },
   {
-    id: "log_dashboard",
-    title: "Security Log Analysis Dashboard",
-    blurb: "Flagship project - ingests multi-source logs, runs alert rules, queries threat intelligence APIs, and shows live alerts.",
-    stack: ["Python", "FastAPI", "Elasticsearch / SQL", "AWS EC2", "Threat Intel API"],
+    id: "mock_test_3",
+    title: "Full Mock Test 3",
+    blurb: "Third practice test — focus on time management and accuracy. Sectional time tracking.",
+    stack: ["GA", "Science", "Reasoning", "Quant", "English", "Hindi", "Haryana GK"],
     gradient: "from-amber-200 via-orange-200 to-pink-200",
   },
+  {
+    id: "mock_test_4",
+    title: "Full Mock Test 4",
+    blurb: "Final practice test. Simulate exam-day conditions — same timing, same environment.",
+    stack: ["GA", "Science", "Reasoning", "Quant", "English", "Hindi", "Haryana GK"],
+    gradient: "from-emerald-200 via-teal-200 to-green-200",
+  },
 ];
 
-export const COUNTRIES = [
-  {
-    id: "ca",
-    flag: "🇨🇦",
-    name: "Canada",
-    pick: true,
-    salary: "CAD $90k – $125k / yr",
-    visa: "Global Talent Stream (2-3 wks) or Express Entry",
-    hubs: ["Toronto", "Vancouver", "Montreal"],
-    vibe: "Imagine snow on your window, a warm latte, and your first North American security paycheck hitting your account.",
-  },
-  {
-    id: "nl",
-    flag: "🇳🇱",
-    name: "Netherlands",
-    pick: true,
-    salary: "€50k – €75k / yr + 30% ruling",
-    visa: "Highly Skilled Migrant (employer sponsored)",
-    hubs: ["Amsterdam", "Eindhoven", "Utrecht"],
-    vibe: "Imagine rainy evenings in Amsterdam after work, carrying flowers and overpriced coffee through canal streets.",
-  },
-  {
-    id: "de",
-    flag: "🇩🇪",
-    name: "Germany",
-    pick: false,
-    salary: "€50k – €80k / yr",
-    visa: "EU Blue Card — BSc accepted",
-    hubs: ["Berlin", "Munich", "Hamburg"],
-    vibe: "Imagine Sunday park days in Berlin, biking with headphones in and a notebook full of server configurations.",
-  },
-  {
-    id: "se",
-    flag: "🇸🇪",
-    name: "Sweden",
-    pick: false,
-    salary: "SEK 45k – 65k / month",
-    visa: "Work permit via employer sponsor",
-    hubs: ["Stockholm", "Gothenburg"],
-    vibe: "Imagine fika breaks, quiet snow, and the calmest 9–5 of your life with Klarna or Spotify on your laptop.",
-  },
-  {
-    id: "pt",
-    flag: "🇵🇹",
-    name: "Portugal",
-    pick: false,
-    salary: "€30k – €50k / yr",
-    visa: "D3 Tech Visa — easiest EU process",
-    hubs: ["Lisbon", "Porto"],
-    vibe: "Imagine pastel buildings, ocean wind, and writing bash scripts from a sunlit Lisbon café.",
-  },
-];
+// ─── Countries (empty — removed, kept for import compat) ─────────────────────
+
+export const COUNTRIES: never[] = [];
+
+// ─── Milestones ───────────────────────────────────────────────────────────────
 
 export const MILESTONES = [
-  { id: "first_linux_vm", label: "First Linux VM or WSL set up successfully" },
-  { id: "first_bandit", label: "Solved OverTheWire Bandit level 5" },
-  { id: "first_commit", label: "First GitHub commit" },
-  { id: "first_aws", label: "Launched first AWS EC2 instance" },
-  { id: "first_sec_deploy", label: "Deployed secured web app on AWS" },
-  { id: "first_juice_shop", label: "Completed a challenge on OWASP Juice Shop" },
-  { id: "first_htb", label: "Hacked first HackTheBox machine" },
-  { id: "flagship_completed", label: "Completed flagship Log Analysis Dashboard" },
-  { id: "first_interview", label: "First real security/cloud interview" },
-  { id: "first_offer", label: "First offer letter ✦" },
-  { id: "flight_booked", label: "Flight booked / accepted role" }
+  { id: "finished_ga_week", label: "✅ Completed General Awareness — Days 1–7 done!" },
+  { id: "finished_sci_week", label: "✅ Completed General Science — Days 8–14 done!" },
+  { id: "finished_reasoning", label: "✅ Completed Reasoning — Days 15–19 done!" },
+  { id: "finished_quant", label: "✅ Completed Quantitative Ability — Days 20–26 done!" },
+  { id: "finished_english", label: "✅ Completed English Language — Days 27–31 done!" },
+  { id: "finished_hindi", label: "✅ Completed Hindi Language — Days 32–36 done!" },
+  { id: "finished_haryana_gk", label: "✅ Completed Haryana GK — Days 37–48 done!" },
+  { id: "first_revision_done", label: "🔁 Completed first full revision session!" },
+  { id: "first_mock_test", label: "📝 Took your first full-length mock test!" },
+  { id: "all_mocks_done", label: "🏆 Completed all 4 full-length mock tests!" },
+  { id: "exam_ready", label: "✦ Day 60 — You are ready, Poojaa! ✦" },
 ];
+
+// ─── Letters ──────────────────────────────────────────────────────────────────
 
 export const LETTERS = [
   {
     id: 0,
-    title: "Day 1, Saksham ✦",
-    body: "Hi Saksham. You opened this app, and that already counts. You don't have to become a security expert tonight. Just let me sit beside you while you read week 1.",
+    title: "Day 1, Poojaa ✦",
+    body: "Hi Poojaa. You opened this app, and that already counts as one brave step. You don't have to cover the whole syllabus today. Just sit with Day 1, read the topics, and let yourself begin. I'm proud of you for simply showing up.",
   },
   {
     id: 1,
-    title: "After your first week",
-    body: "I saw you push through the terminal commands and permissions. That's the part most people quit at — and you didn't. I'm so proud of you, Saksham. Keep going.",
+    title: "After your first subject — General Awareness",
+    body: "You just finished your first full subject block. Seven days of history, polity, art and geography. That's not small, Poojaa — that's a foundation. Every answer you get right in the exam one day will trace back to what you studied this week. Keep going.",
   },
   {
     id: 2,
-    title: "When you analyze your first logs",
-    body: "Saksham. You just made Python parse raw web server logs and detect security intrusions automatically. That is literally magic. Don't scroll past this moment.",
+    title: "When Reasoning feels impossible",
+    body: "I know — Reasoning feels like a puzzle someone designed just to confuse you. But here's the truth: every trick you've learned, every clock-angle formula you've memorised, that's your brain getting sharper. You're not stuck. You're growing. One more question, then a cup of chai. ♡",
   },
   {
     id: 3,
-    title: "When you deploy your first secured app",
-    body: "There is a fully secured application on the internet right now because of you. Locked-down AWS security groups, HTTPS enabled, IAM roles in place. Anyone in the world can access it safely. Sit with that for a second.",
+    title: "Halfway through the 60 days",
+    body: "Poojaa. You are at day 30. Half the journey is behind you. The syllabus that looked so big in week one? You've already covered so much of it. The Haryana GK block is still ahead — and I know you'll handle it the same way you've handled everything else: one day at a time.",
   },
   {
     id: 4,
     title: "On a hard day",
-    body: "It's okay to take a soft day. Close the laptop. Eat something warm. The wargames and cloud logs will still be here tomorrow, and so will I.",
+    body: "It's okay to have a slow day. Close the notes. Eat something warm. Drink water. Take a walk outside if you can. The exam will still be there. The topics will still be there. So will I. Rest is not giving up — rest is charging up.",
   },
   {
     id: 5,
-    title: "When you get the offer",
-    body: "Your future job as a Security Engineer somewhere awesome is no longer a daydream. It has an address. I told you.",
+    title: "When you walk into that exam hall",
+    body: "Sixty days of showing up every morning. Sixty days of questions solved, notes written, formulas memorised, Hindi grammar revised, Haryana GK read. You carry all of that in with you today. You are not just prepared — you are ready. Go show them what Poojaa can do. ✦",
   },
 ];
 
+// ─── Dialogues (mascot/daily) ─────────────────────────────────────────────────
+
 export const DIALOGUES = [
-  "You solved another CTF challenge?? That's literally so attractive.",
-  "Tiny progress is still progress, Saksham.",
-  "Check OWASP Top 10 and push to GitHub please.",
-  "You're becoming the version of yourself you used to dream about.",
-  "One socket script closer to your dream role ✦",
-  "Saksham. Breathe. Then open Linux terminal.",
-  "I'm so proud of you and it's only Tuesday.",
+  "Ek aur sawaal sahi kiya? That's literally so impressive, Poojaa.",
+  "Thoda thaka lagta hai? Chai pi aao — notes phir bhi yaheen hai. ♡",
+  "Haryana GK padho aur ek formula dohrao please.",
+  "You're becoming the person you used to only dream about being.",
+  "One more mock test closer to that sarkari naukri. ✦",
+  "Poojaa. Saans lo. Phir notes kholo.",
+  "Mujhe tum par itna garv hai aur ye sirf Tuesday hai.",
 ];

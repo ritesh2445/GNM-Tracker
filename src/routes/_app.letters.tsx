@@ -15,8 +15,8 @@ function Letters() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-display text-4xl">Letters for Saksham ✉</h1>
-        <p className="text-sm text-foreground/70 mt-1">open one whenever you forget how loved you are.</p>
+        <h1 className="font-display text-4xl">Letters for Poojaa ✉</h1>
+        <p className="text-sm text-foreground/70 mt-1">jab bhi bhulo ki tumhe kitna pyaar kiya jaata hai — ek khat kholo. ♡</p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
