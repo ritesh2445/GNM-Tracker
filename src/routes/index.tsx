@@ -66,7 +66,7 @@ function AuthPage() {
             </div>
           </div>
           <h1 className="font-display text-5xl leading-tight text-gradient text-center md:text-left">
-            Poojaa's Group D<br />Journey ✦
+            Pooja's tracker ✦
           </h1>
           <p className="max-w-xs text-center text-foreground/70 md:text-left">
             60 days to your dream sarkari naukri — Haryana Group D 2023.

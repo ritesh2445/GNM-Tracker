@@ -1,9 +1,31 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { supabase, AppProfile, fetchProfile, upsertProfile, defaultProfile } from "./supabase";
+import { supabase, isSupabaseConfigured, AppProfile, fetchProfile, upsertProfile, defaultProfile } from "./supabase";
 import type { User } from "@supabase/supabase-js";
 
 // Re-export types for compatibility
 export type { WeekState, AppProfile as AppState } from "./supabase";
+
+const LOCAL_STORAGE_KEY = "gnm_tracker_profile";
+
+function loadLocalProfile(): AppProfile | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {
+    console.error("Failed to load profile from localStorage:", e);
+  }
+  return null;
+}
+
+function saveLocalProfile(profile: AppProfile) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(profile));
+  } catch (e) {
+    console.error("Failed to save profile to localStorage:", e);
+  }
+}
 
 // ── Auth helpers ──────────────────────────────────────────────────────────────
 
@@ -12,10 +34,15 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      return;
+    }
+
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
       setLoading(false);
-    });
+    }).catch(() => setLoading(false));
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
@@ -36,18 +63,30 @@ export async function signUpWithEmail(email: string, password: string) {
 }
 
 export async function signOut() {
-  await supabase.auth.signOut();
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("gnm_tracker_local_session");
+  }
+  if (isSupabaseConfigured) {
+    try {
+      await supabase.auth.signOut();
+    } catch (e) {
+      console.error("Error signing out from Supabase:", e);
+    }
+  }
   window.location.href = "/";
 }
 
-// ── Global in-memory store (synced with Supabase) ─────────────────────────────
+// ── Global store (synced with localStorage & Supabase) ─────────────────────────
 
 let listeners: Array<(s: AppProfile) => void> = [];
 let current: AppProfile | null = null;
 let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 
 function getState(): AppProfile {
-  return current ?? defaultProfile("anon");
+  if (!current) {
+    current = loadLocalProfile() ?? defaultProfile("personal-user");
+  }
+  return current;
 }
 
 function notifyListeners(s: AppProfile) {
@@ -55,10 +94,13 @@ function notifyListeners(s: AppProfile) {
 }
 
 function scheduleSave(profile: AppProfile) {
-  if (saveTimeout) clearTimeout(saveTimeout);
-  saveTimeout = setTimeout(() => {
-    upsertProfile(profile);
-  }, 800); // debounce saves by 800ms
+  saveLocalProfile(profile);
+  if (isSupabaseConfigured) {
+    if (saveTimeout) clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => {
+      upsertProfile(profile);
+    }, 800);
+  }
 }
 
 function setState(updater: (s: AppProfile) => AppProfile) {
@@ -89,11 +131,22 @@ export function useAppState() {
   return [s, update] as const;
 }
 
-// ── Bootstrap — loads profile from Supabase once user is known ─────────────────
+// ── Bootstrap — loads profile from Supabase or localStorage ──────────────────
 
 export async function bootstrapProfile(userId: string) {
-  const profile = await fetchProfile(userId);
+  let profile: AppProfile | null = null;
+  if (isSupabaseConfigured) {
+    try {
+      profile = await fetchProfile(userId);
+    } catch (e) {
+      console.error("bootstrapProfile fetch failure, using local backup:", e);
+    }
+  }
+  if (!profile) {
+    profile = loadLocalProfile() ?? defaultProfile(userId);
+  }
   current = profile;
+  saveLocalProfile(profile);
   notifyListeners(profile);
   return profile;
 }

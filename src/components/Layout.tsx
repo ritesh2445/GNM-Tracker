@@ -51,7 +51,7 @@ export function Layout() {
         <aside className="md:sticky md:top-6 md:h-[calc(100vh-3rem)] md:w-64 md:shrink-0">
           <div className="glass-strong flex h-full flex-col gap-4 rounded-3xl p-5">
             <Link to="/" className="block">
-              <h1 className="font-display text-2xl leading-tight text-gradient">Poojaa's Group D Journey ✦</h1>
+              <h1 className="font-display text-2xl leading-tight text-gradient">Pooja's tracker ✦</h1>
               <p className="text-xs text-muted-foreground mt-1">60 days to your dream sarkari naukri</p>
             </Link>
 

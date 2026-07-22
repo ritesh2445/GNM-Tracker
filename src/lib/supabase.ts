@@ -1,10 +1,20 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const envAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error("Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in .env.local");
+export const isSupabaseConfigured = Boolean(
+  envUrl &&
+  envAnonKey &&
+  !envUrl.includes("your-supabase-project-id") &&
+  !envAnonKey.includes("your-supabase-anon-key")
+);
+
+const supabaseUrl = isSupabaseConfigured ? envUrl! : "https://placeholder.supabase.co";
+const supabaseAnonKey = isSupabaseConfigured ? envAnonKey! : "placeholder-anon-key";
+
+if (!isSupabaseConfigured) {
+  console.warn("⚠️ VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY missing/unconfigured in .env.local. Running in local fallback mode.");
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
@@ -68,24 +78,36 @@ export const defaultProfile = (userId: string): AppProfile => ({
 // ── Supabase Database Sync Helpers ──────────────────────────────────────────────
 
 export async function fetchProfile(userId: string): Promise<AppProfile> {
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", userId)
-    .single();
-
-  if (error || !data) {
-    // First time — create and save it
-    const profile = defaultProfile(userId);
-    await upsertProfile(profile);
-    return profile;
+  if (!isSupabaseConfigured) {
+    return defaultProfile(userId);
   }
-  return data as AppProfile;
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", userId)
+      .single();
+
+    if (error || !data) {
+      const profile = defaultProfile(userId);
+      await upsertProfile(profile);
+      return profile;
+    }
+    return data as AppProfile;
+  } catch (err) {
+    console.error("fetchProfile error:", err);
+    return defaultProfile(userId);
+  }
 }
 
 export async function upsertProfile(profile: AppProfile): Promise<void> {
-  const { error } = await supabase
-    .from("profiles")
-    .upsert({ ...profile, updated_at: new Date().toISOString() });
-  if (error) console.error("upsertProfile error:", error);
+  if (!isSupabaseConfigured) return;
+  try {
+    const { error } = await supabase
+      .from("profiles")
+      .upsert({ ...profile, updated_at: new Date().toISOString() });
+    if (error) console.error("upsertProfile error:", error);
+  } catch (err) {
+    console.error("upsertProfile error:", err);
+  }
 }
